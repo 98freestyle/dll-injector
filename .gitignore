@@ -1,3 +1,10 @@
 *.exe
 *.obj
 *.pdb
+/build/
+/out/
+/.vs/
+*.ilk
+*.res
+*.dll
+*.user
