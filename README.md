@@ -19,7 +19,7 @@ A compact, native Windows desktop utility for loading an x64 DLL into a process 
 
 ## Download
 
-Download the Windows x64 ZIP from [Releases](https://github.com/98freestyle/dll-injector/releases). Extract it and run `dll-injector.exe` for the desktop application, or `injector.exe` for the CLI. Each executable is standalone; the MSVC runtime is linked statically. Release availability depends on a maintainer pushing a version tag. SHA-256 checksums accompany release archives. Binaries are unsigned.
+Download `dll-injector.exe` from [Releases](https://github.com/98freestyle/dll-injector/releases). Run it without arguments for the desktop application, or pass process and DLL arguments for the CLI. The executable is standalone; the MSVC runtime is linked statically. Release availability depends on a maintainer pushing a version tag. SHA-256 checksums accompany the executable. Binaries are unsigned.
 
 Requires an Intel/AMD x64 edition of Windows 10 version 1709 or later, or Windows 11, and an x64 target process. ARM64 and 32-bit targets are not supported.
 
@@ -36,10 +36,10 @@ Profiles identify targets by executable name. If multiple processes share that n
 ## CLI usage
 
 ```powershell
-.\injector.exe sample.exe "C:\path\to\sample.dll"
+.\dll-injector.exe sample.exe "C:\path\to\sample.dll"
 ```
 
-The CLI retains the original behaviour: wait until the executable appears, allow 10 seconds for startup if waiting was needed, then inject. Press Ctrl+C to cancel waiting. Exit code 0 means the remote loader reported success; 1 means validation or injection failed. Success does not verify the DLL's application-specific behaviour.
+The CLI retains the original behaviour: wait until the executable appears, allow 10 seconds for startup if waiting was needed, then inject. Use `--help` for usage. Press Ctrl+C to cancel waiting. In an interactive PowerShell session, use `Start-Process -Wait -PassThru` when you need to wait for completion and inspect the exit code; Windows treats the combined executable as a GUI application. Exit code 0 means the remote loader reported success; 1 means validation or injection failed. Success does not verify the DLL's application-specific behaviour.
 
 ## Security and limitations
 
@@ -55,7 +55,7 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-Outputs: `build/Release/dll-injector.exe` and `build/Release/injector.exe`.
+Output: `build/Release/dll-injector.exe` (desktop and CLI in one executable).
 Tests cover CLI usage, missing DLL rejection, Unicode profile round-trips, corrupt settings rejection, and an actual load into the repository's own disposable test process. The smoke test checks that the payload appears in the target's module list. It never targets an unrelated application. Run `./tests/gui-smoke.ps1 -BinDir ./build/Release` in an interactive Windows session for hidden-window startup, validation and shutdown checks. For a manual GUI pass, verify browsing, file drops, profile CRUD/restart persistence, refresh, waiting/cancellation, access-denied errors and keyboard focus at your display scaling.
 
 ## Architecture
@@ -67,15 +67,16 @@ Tests cover CLI usage, missing DLL rejection, Unicode profile round-trips, corru
 | `src/process.cpp` | Toolhelp enumeration and executable-name lookup |
 | `src/engine.cpp` | DLL/target validation and shared LoadLibrary engine |
 | `src/core.h` | Small shared data structures and module interfaces |
-| `injector.cpp` | Compatible CLI entry point |
-| `resources/` | Original icon, normal-user manifest and 1.0.0 metadata |
+| `src/main.cpp` | GUI/CLI dispatch and terminal output attachment |
+| `injector.cpp` | Compatible CLI argument handling |
+| `resources/` | Original icon, normal-user manifest and 1.0.1 metadata |
 | `tests/` | Disposable target, DLL and integration smoke test |
 
 The GUI keeps process waiting and injection on one worker thread. Results return to the UI via a window message; the UI owns the controls and configuration. No worker updates controls directly.
 
 ## Releases and contributing
 
-GitHub Actions builds and tests x64 Release binaries on pushes and pull requests. To publish a release, update `CMakeLists.txt`, `resources/app.rc`, `resources/app.manifest` and `CHANGELOG.md` consistently, commit, then push a matching version tag such as `v1.0.0`. A successful tagged build creates a GitHub Release with the executables in a ZIP and SHA-256 checksums. Local builds do not publish anything.
+GitHub Actions builds and tests x64 Release binaries on pushes and pull requests. To publish a release, update `CMakeLists.txt`, `resources/app.rc`, `resources/app.manifest` and `CHANGELOG.md` consistently, commit, then push a matching version tag such as `v1.0.1`. A successful tagged build creates a GitHub Release with the standalone executable and a SHA-256 checksum. Local builds do not publish anything.
 
 Keep contributions focused, preserve CLI compatibility, and include reproduction steps and validation results. Security bypass and stealth features are outside this project's scope.
 

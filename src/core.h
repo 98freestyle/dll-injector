@@ -5,6 +5,8 @@
 #include <windows.h>
 namespace app
 {
+int runCli(int argc, wchar_t *argv[]);
+int runGui(HINSTANCE instance, int show);
 struct Process
 {
     DWORD id;

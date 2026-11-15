@@ -7,8 +7,9 @@ if (-not [Environment]::Is64BitProcess) {
 }
 $target = Start-Process -FilePath (Join-Path $BinDir 'test-target.exe') -WindowStyle Hidden -PassThru
 try {
-    & (Join-Path $BinDir 'injector.exe') 'test-target.exe' (Join-Path $BinDir 'test-payload.dll')
-    if ($LASTEXITCODE -ne 0) { throw 'Injection failed' }
+    $arguments = 'test-target.exe "' + (Join-Path $BinDir 'test-payload.dll') + '"'
+    $injector = Start-Process -FilePath (Join-Path $BinDir 'dll-injector.exe') -ArgumentList $arguments -Wait -PassThru -WindowStyle Hidden
+    if ($injector.ExitCode -ne 0) { throw 'Injection failed' }
     $fresh = Get-Process -Id $target.Id
     $modules = @($fresh.Modules | ForEach-Object { $_.ModuleName })
     if ('test-payload.dll' -notin $modules) { throw "Payload was not found in target modules (x64=$([Environment]::Is64BitProcess), target=$($target.Id), modules=$modules)" }

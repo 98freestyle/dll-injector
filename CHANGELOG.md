@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Ship one standalone `dll-injector.exe`: desktop UI without arguments, CLI with arguments.
+- Publish the executable directly as a release download, with a SHA-256 checksum.
+- Preserve terminal output and redirected CLI output; add `--help`.
+
 ## 1.0.0
 
 - Native Win32 desktop interface with dark surfaces and keyboard navigation.

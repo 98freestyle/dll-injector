@@ -400,7 +400,7 @@ LRESULT CALLBACK procedure(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     return DefWindowProcW(hwnd, msg, wp, lp);
 }
 } // namespace
-int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show)
+int app::runGui(HINSTANCE instance, int show)
 {
     SetProcessDPIAware();
     dpi = GetDpiForSystem();

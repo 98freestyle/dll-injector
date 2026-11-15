@@ -1,10 +1,16 @@
 #include "core.h"
 #include <iostream>
-int wmain(int argc, wchar_t *argv[])
+int app::runCli(int argc, wchar_t *argv[])
 {
+    if (argc == 2 && (std::wstring(argv[1]) == L"--help" || std::wstring(argv[1]) == L"-h"))
+    {
+        std::wcout << L"Usage: dll-injector.exe <process.exe> <path\\to\\file.dll>\nLaunch without arguments "
+                      L"for the desktop interface.\n";
+        return 0;
+    }
     if (argc != 3)
     {
-        std::wcout << L"Usage: injector.exe <process.exe> <path\\to\\file.dll>\n";
+        std::wcout << L"Usage: dll-injector.exe <process.exe> <path\\to\\file.dll>\n";
         return 1;
     }
     try

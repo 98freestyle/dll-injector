@@ -18,15 +18,13 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          New-Item -ItemType Directory package | Out-Null
-          Copy-Item build/Release/dll-injector.exe,build/Release/injector.exe,README.md,LICENSE,CHANGELOG.md package
-          Compress-Archive package/* dll-injector-windows-x64.zip
-          (Get-FileHash dll-injector-windows-x64.zip -Algorithm SHA256).Hash + '  dll-injector-windows-x64.zip' | Set-Content SHA256SUMS.txt
+          Copy-Item build/Release/dll-injector.exe dll-injector.exe
+          (Get-FileHash dll-injector.exe -Algorithm SHA256).Hash + '  dll-injector.exe' | Set-Content SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: dll-injector-windows-x64
           path: |
-            dll-injector-windows-x64.zip
+            dll-injector.exe
             SHA256SUMS.txt
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -42,5 +40,5 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            dll-injector-windows-x64.zip
+            dll-injector.exe
             SHA256SUMS.txt
