@@ -2,6 +2,7 @@
 *.obj
 *.pdb
 /build/
+/build-*/
 /out/
 /.vs/
 *.ilk

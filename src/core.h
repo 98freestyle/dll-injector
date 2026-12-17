@@ -5,6 +5,7 @@
 #include <windows.h>
 namespace app
 {
+const wchar_t *architecture();
 int runCli(int argc, wchar_t *argv[]);
 int runGui(HINSTANCE instance, int show);
 struct Process

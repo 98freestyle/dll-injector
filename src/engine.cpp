@@ -2,6 +2,21 @@
 #include <fstream>
 namespace app
 {
+#ifdef _WIN64
+static constexpr WORD dllMachine = IMAGE_FILE_MACHINE_AMD64;
+static constexpr WORD dllMagic = IMAGE_NT_OPTIONAL_HDR64_MAGIC;
+#else
+static constexpr WORD dllMachine = IMAGE_FILE_MACHINE_I386;
+static constexpr WORD dllMagic = IMAGE_NT_OPTIONAL_HDR32_MAGIC;
+#endif
+const wchar_t *architecture()
+{
+#ifdef _WIN64
+    return L"x64";
+#else
+    return L"x86";
+#endif
+}
 static std::wstring failure(const wchar_t *action)
 {
     DWORD code = GetLastError();
@@ -19,16 +34,19 @@ std::wstring validateDll(const std::filesystem::path &path)
 {
     std::ifstream in(path, std::ios::binary);
     IMAGE_DOS_HEADER dos{};
-    IMAGE_NT_HEADERS64 nt{};
     if (!in.read(reinterpret_cast<char *>(&dos), sizeof(dos)) || dos.e_magic != IMAGE_DOS_SIGNATURE ||
         dos.e_lfanew < static_cast<LONG>(sizeof(dos)))
         return L"Choose a readable Windows DLL.";
     in.seekg(dos.e_lfanew);
-    if (!in.read(reinterpret_cast<char *>(&nt), sizeof(nt)) || nt.Signature != IMAGE_NT_SIGNATURE ||
-        nt.FileHeader.Machine != IMAGE_FILE_MACHINE_AMD64 ||
-        !(nt.FileHeader.Characteristics & IMAGE_FILE_DLL) ||
-        nt.OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC)
-        return L"Choose a valid x64 DLL.";
+    // The optional header follows the file header directly; its first field is the magic.
+    DWORD signature = 0;
+    IMAGE_FILE_HEADER file{};
+    WORD magic = 0;
+    if (!in.read(reinterpret_cast<char *>(&signature), sizeof(signature)) || signature != IMAGE_NT_SIGNATURE ||
+        !in.read(reinterpret_cast<char *>(&file), sizeof(file)) ||
+        !in.read(reinterpret_cast<char *>(&magic), sizeof(magic)) || file.Machine != dllMachine ||
+        !(file.Characteristics & IMAGE_FILE_DLL) || magic != dllMagic)
+        return std::wstring(L"Choose a valid ") + architecture() + L" DLL.";
     return {};
 }
 std::wstring inject(DWORD pid, const std::filesystem::path &dll)
@@ -43,11 +61,22 @@ std::wstring inject(DWORD pid, const std::filesystem::path &dll)
     if (!proc)
         return failure(L"Cannot open target process; check access permissions");
     USHORT machine = 0, native = 0;
-    if (!IsWow64Process2(proc, &machine, &native) || machine != IMAGE_FILE_MACHINE_UNKNOWN ||
-        native != IMAGE_FILE_MACHINE_AMD64)
+    bool queried = IsWow64Process2(proc, &machine, &native) != FALSE;
+#ifdef _WIN64
+    bool supported = machine == IMAGE_FILE_MACHINE_UNKNOWN && native == IMAGE_FILE_MACHINE_AMD64;
+#else
+    // 32-bit targets run under WOW64 on x64 Windows, or natively on 32-bit Windows.
+    bool supported = machine == IMAGE_FILE_MACHINE_I386 ||
+                     (machine == IMAGE_FILE_MACHINE_UNKNOWN && native == IMAGE_FILE_MACHINE_I386);
+#endif
+    if (!queried || !supported)
     {
         CloseHandle(proc);
-        return L"Target must be a native x64 process.";
+#ifdef _WIN64
+        return L"Target must be a 64-bit (x64) process. Use dll-injector-x86.exe for 32-bit targets.";
+#else
+        return L"Target must be a 32-bit (x86) process. Use dll-injector.exe for 64-bit targets.";
+#endif
     }
     auto value = path.wstring();
     SIZE_T size = (value.size() + 1) * sizeof(wchar_t);

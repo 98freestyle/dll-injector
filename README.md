@@ -1,6 +1,6 @@
 # DLL Injector
 
-A compact, native Windows desktop utility for loading an x64 DLL into a process you own or are authorised to inspect. Built with C++17 and Win32; no third-party runtime or framework required.
+A compact, native Windows desktop utility for loading a DLL into a process you own or are authorised to inspect. Built with C++17 and Win32; no third-party runtime or framework required.
 
 ## Features
 
@@ -11,7 +11,7 @@ A compact, native Windows desktop utility for loading an x64 DLL into a process 
 - Add, rename/edit, delete and select profiles; the last selection is restored.
 - Unicode paths and profiles stored in `%APPDATA%\DllInjector\profiles.txt` as UTF-8.
 - Original command-line interface backed by the same injection engine.
-- x64 DLL and target validation, normal-user execution, application icon and version metadata.
+- x64 and x86 builds, DLL and target architecture validation, normal-user execution, application icon and version metadata.
 
 ## Screenshot
 
@@ -19,14 +19,14 @@ A compact, native Windows desktop utility for loading an x64 DLL into a process 
 
 ## Download
 
-Download `dll-injector.exe` from [Releases](https://github.com/98freestyle/dll-injector/releases). Run it without arguments for the desktop application, or pass process and DLL arguments for the CLI. The executable is standalone; the MSVC runtime is linked statically. Release availability depends on a maintainer pushing a version tag. SHA-256 checksums accompany the executable. Binaries are unsigned.
+Download from [Releases](https://github.com/98freestyle/dll-injector/releases): `dll-injector.exe` for 64-bit targets, `dll-injector-x86.exe` for 32-bit targets (e.g. older games). The DLL must match the target: x64 DLL for 64-bit, x86 DLL for 32-bit. Run it without arguments for the desktop application, or pass process and DLL arguments for the CLI. The executable is standalone; the MSVC runtime is linked statically. Release availability depends on a maintainer pushing a version tag. SHA-256 checksums accompany each executable. Binaries are unsigned.
 
-Requires an Intel/AMD x64 edition of Windows 10 version 1709 or later, or Windows 11, and an x64 target process. ARM64 and 32-bit targets are not supported.
+Requires an Intel/AMD x64 edition of Windows 10 version 1709 or later, or Windows 11, ARM64 targets are not supported.
 
 ## Desktop usage
 
 1. Select a running executable, or type its executable name (for example `sample.exe`). Refresh updates the list.
-2. Browse for an x64 DLL or drop one DLL onto the window.
+2. Browse for a DLL matching the target (x64 or x86) or drop one DLL onto the window.
 3. Enable **Wait for Process** if the target has not started. Newly detected targets receive 10 seconds to initialise.
 4. Click **Inject DLL**. While waiting, the button requests cancellation. Once loading begins, it must complete before the app can close.
 5. Enter a profile name and click **Add** to save the current inputs. Select a profile, change its name/inputs and click **Save edits** to update it. **Delete** removes the selected profile after confirmation.
@@ -55,7 +55,7 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-Output: `build/Release/dll-injector.exe` (desktop and CLI in one executable).
+Output: `build/Release/dll-injector.exe` (desktop and CLI in one executable). For the 32-bit build use `-B build-x86 -A Win32`; its output is `build-x86/Release/dll-injector.exe` (released as `dll-injector-x86.exe`).
 Tests cover CLI usage, missing DLL rejection, Unicode profile round-trips, corrupt settings rejection, and an actual load into the repository's own disposable test process. The smoke test checks that the payload appears in the target's module list. It never targets an unrelated application. Run `./tests/gui-smoke.ps1 -BinDir ./build/Release` in an interactive Windows session for hidden-window startup, validation and shutdown checks. For a manual GUI pass, verify browsing, file drops, profile CRUD/restart persistence, refresh, waiting/cancellation, access-denied errors and keyboard focus at your display scaling.
 
 ## Architecture
@@ -69,14 +69,14 @@ Tests cover CLI usage, missing DLL rejection, Unicode profile round-trips, corru
 | `src/core.h` | Small shared data structures and module interfaces |
 | `src/main.cpp` | GUI/CLI dispatch and terminal output attachment |
 | `injector.cpp` | Compatible CLI argument handling |
-| `resources/` | Original icon, normal-user manifest and 1.0.1 metadata |
+| `resources/` | Original icon, normal-user manifest and 1.1.0 metadata |
 | `tests/` | Disposable target, DLL and integration smoke test |
 
 The GUI keeps process waiting and injection on one worker thread. Results return to the UI via a window message; the UI owns the controls and configuration. No worker updates controls directly.
 
 ## Releases and contributing
 
-GitHub Actions builds and tests x64 Release binaries on pushes and pull requests. To publish a release, update `CMakeLists.txt`, `resources/app.rc`, `resources/app.manifest` and `CHANGELOG.md` consistently, commit, then push a matching version tag such as `v1.0.1`. A successful tagged build creates a GitHub Release with the standalone executable and a SHA-256 checksum. Local builds do not publish anything.
+GitHub Actions builds and tests x64 and x86 Release binaries on pushes and pull requests. To publish a release, update `CMakeLists.txt`, `resources/app.rc`, `resources/app.manifest` and `CHANGELOG.md` consistently, commit, then push a matching version tag such as `v1.1.0`. A successful tagged build creates a GitHub Release with both standalone executables and SHA-256 checksums. Local builds do not publish anything.
 
 Keep contributions focused, preserve CLI compatibility, and include reproduction steps and validation results. Security bypass and stealth features are outside this project's scope.
 

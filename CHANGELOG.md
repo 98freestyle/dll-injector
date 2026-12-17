@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Add a 32-bit build, `dll-injector-x86.exe`, for 32-bit (x86) targets such as older games.
+- DLL and target validation now match the injector's own architecture.
+- CI builds, tests and releases both x64 and x86 executables.
+
 ## 1.0.1
 
 - Ship one standalone `dll-injector.exe`: desktop UI without arguments, CLI with arguments.

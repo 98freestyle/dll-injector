@@ -188,7 +188,7 @@ void create()
 {
     auto heading = control(0, L"STATIC", L"DLL Injector", 24, 20, 480, 34);
     SendMessageW(heading, WM_SETFONT, reinterpret_cast<WPARAM>(titleFont), TRUE);
-    control(0, L"STATIC", L"Native x64  /  Windows 10 & 11", 24, 57, 480, 22);
+    control(0, L"STATIC", (std::wstring(L"Native ") + app::architecture() + L"  /  Windows 10 & 11").c_str(), 24, 57, 480, 22);
     label(L"SAVED PROFILE", 98);
     control(Profiles, L"COMBOBOX", L"", 24, 124, 328, 200, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL);
     control(Delete, L"BUTTON", L"Delete", 364, 124, 132, 30, WS_TABSTOP);

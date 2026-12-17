@@ -1,4 +1,4 @@
-name: Windows x64
+name: Windows x64 and x86
 on:
   push:
     branches: [main, master]
@@ -10,22 +10,32 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            platform: x64
+            exe: dll-injector.exe
+          - arch: x86
+            platform: Win32
+            exe: dll-injector-x86.exe
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -A x64 -DBUILD_TESTING=ON
+      - run: cmake -S . -B build -A ${{ matrix.platform }} -DBUILD_TESTING=ON
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
       - name: Package
         shell: pwsh
         run: |
-          Copy-Item build/Release/dll-injector.exe dll-injector.exe
-          (Get-FileHash dll-injector.exe -Algorithm SHA256).Hash + '  dll-injector.exe' | Set-Content SHA256SUMS.txt
+          Copy-Item build/Release/dll-injector.exe ${{ matrix.exe }}
+          (Get-FileHash ${{ matrix.exe }} -Algorithm SHA256).Hash + '  ${{ matrix.exe }}' | Set-Content SHA256SUMS-${{ matrix.arch }}.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: dll-injector-windows-x64
+          name: dll-injector-windows-${{ matrix.arch }}
           path: |
-            dll-injector.exe
-            SHA256SUMS.txt
+            ${{ matrix.exe }}
+            SHA256SUMS-${{ matrix.arch }}.txt
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
@@ -35,10 +45,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dll-injector-windows-x64
+          pattern: dll-injector-windows-*
+          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
             dll-injector.exe
-            SHA256SUMS.txt
+            dll-injector-x86.exe
+            SHA256SUMS-x64.txt
+            SHA256SUMS-x86.txt

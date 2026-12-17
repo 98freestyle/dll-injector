@@ -1,8 +1,10 @@
-param([Parameter(Mandatory=$true)][string]$BinDir)
+param([Parameter(Mandatory=$true)][string]$BinDir, [ValidateSet('x64','x86')][string]$Arch = 'x64')
 $ErrorActionPreference = 'Stop'
-# A 32-bit CTest host redirects System32. Module inspection needs a 64-bit shell.
-if (-not [Environment]::Is64BitProcess) {
-    & "$env:WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -BinDir $BinDir
+# Module inspection only sees modules of the shell's own bitness, so match the target's.
+$want64 = $Arch -eq 'x64'
+if ([Environment]::Is64BitProcess -ne $want64) {
+    $shell = if ($want64) { "$env:WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" } else { "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" }
+    & $shell -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -BinDir $BinDir -Arch $Arch
     exit $LASTEXITCODE
 }
 $target = Start-Process -FilePath (Join-Path $BinDir 'test-target.exe') -WindowStyle Hidden -PassThru
