@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(DllInjector VERSION 1.1.0 LANGUAGES CXX RC)
+project(DllInjector VERSION 1.2.0 LANGUAGES CXX RC)
 
 # The version above is the only place to change it: the resource script and manifest are
 # generated from it.
@@ -21,7 +21,8 @@ target_compile_definitions(core PUBLIC UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMI
 target_link_libraries(core PUBLIC shell32 ole32)
 
 add_executable(dll-injector WIN32 src/main.cpp src/cli.cpp src/gui.cpp ${CMAKE_CURRENT_BINARY_DIR}/app.rc)
-target_link_libraries(dll-injector PRIVATE core comctl32 comdlg32 uxtheme dwmapi)
+target_link_libraries(dll-injector PRIVATE core comctl32 comdlg32 uxtheme dwmapi gdiplus)
+target_compile_definitions(dll-injector PRIVATE APP_VERSION="${PROJECT_VERSION}")
 
 if(MSVC)
   target_compile_options(core PRIVATE /W4 /WX /EHsc)

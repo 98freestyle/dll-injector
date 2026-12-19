@@ -27,13 +27,13 @@ The executable isn't code signed, so Windows SmartScreen may warn on first run (
 
 ## Usage
 
-1. Choose a process from the list, or type its executable name, for example `game.exe`. **Refresh** updates the list.
+1. Choose a process from the list, or type its executable name, for example `game.exe`. The refresh button updates the list.
 2. Browse for the DLL, or drop it on the window. It must match the process: a 32-bit DLL for a 32-bit process, 64-bit for 64-bit.
-3. Click **Inject DLL**.
+3. Click **Inject**, or press Enter.
 
-To catch a game as it starts, type its executable name, tick **Wait for process**, click **Inject DLL**, then start the game. The DLL loads 10 seconds after the process appears. Click the button again to cancel.
+To catch a game as it starts, type its executable name, turn on **Wait for the process to start**, click **Inject**, then start the game. The DLL loads 10 seconds after the process appears. Click **Cancel** to stop waiting.
 
-To save the current process, DLL and wait setting, type a name and click **Add**. Choose a saved profile to fill everything in again; **Save edits** updates it and **Delete** removes it. Profiles are stored in `%APPDATA%\DllInjector\profiles.txt`.
+To save the current process, DLL and wait setting, type a name in the profile box and click the save button. Saving under an existing name updates that profile. Choose a saved profile to fill everything in again, or delete it with the delete button. Profiles are stored in `%APPDATA%\DllInjector\profiles.txt`.
 
 To load into a process that runs as administrator, run DLL Injector as administrator.
 

@@ -14,7 +14,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build
         run: |
@@ -31,7 +31,7 @@ jobs:
           $hash = (Get-FileHash dll-injector.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  dll-injector.exe" | Set-Content SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dll-injector
           path: |
@@ -45,10 +45,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: dll-injector
 
       # The tag must match the version in CMakeLists.txt, and CHANGELOG.md must have a
-      # section for it, which becomes the release notes.
+      # section for it. The release notes are that section plus download details.
       - name: Release notes
         shell: pwsh
         run: |
@@ -56,15 +60,24 @@ jobs:
           if ((Get-Content CMakeLists.txt -Raw) -notmatch "project\(DllInjector VERSION $([regex]::Escape($version))\b") {
             throw "CMakeLists.txt does not declare version $version."
           }
-          $notes = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $([regex]::Escape($version))\s*\r?\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
-          if (-not $notes) { throw "CHANGELOG.md has no section for $version." }
-          $notes | Set-Content notes.md
+          $changes = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $([regex]::Escape($version))\s*\r?\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
+          if (-not $changes) { throw "CHANGELOG.md has no section for $version." }
+          $hash = (Get-FileHash dll-injector.exe -Algorithm SHA256).Hash.ToLower()
+          @"
+          ## What's new
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: dll-injector
+          $changes
 
-      - uses: softprops/action-gh-release@v2
+          ## Download
+
+          Download ``dll-injector.exe`` below. It is a single standalone file for 64-bit Windows 10 and 11, and works with both 32-bit and 64-bit processes.
+
+          SHA-256: ``$hash``
+
+          The executable is not code signed, so Windows SmartScreen may warn on first run.
+          "@ | Set-Content notes.md
+
+      - uses: softprops/action-gh-release@v3
         with:
           name: DLL Injector ${{ github.ref_name }}
           body_path: notes.md

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Redesigned interface: cards, rounded controls, a midnight green accent, icon buttons with tooltips, a switch for waiting, and a status line that shows success and errors at a glance.
+- Simpler profiles: type a name in the profile box and save. Saving under an existing name updates that profile.
+- Dark drop-down lists, and Enter starts the injection.
+- The version is shown in the window.
+- Release notes include the SHA-256 hash and requirements.
+
 ## 1.1.0
 
 - One executable for 32-bit and 64-bit targets. `dll-injector.exe` now loads 32-bit DLLs into 32-bit processes as well as 64-bit DLLs into 64-bit processes, and explains a mismatch.
