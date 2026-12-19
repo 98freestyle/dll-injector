@@ -1,11 +1,8 @@
-*.exe
-*.obj
-*.pdb
 /build/
-/build-*/
 /out/
 /.vs/
-*.ilk
-*.res
-*.dll
 *.user
+AGENTS.md
+CLAUDE.md
+.claude/
+docs/STATUS.md

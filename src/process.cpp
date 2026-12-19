@@ -1,37 +1,46 @@
 #include "core.h"
+
 #include <algorithm>
 #include <stdexcept>
 #include <tlhelp32.h>
+
 namespace app
 {
+
 std::vector<Process> processes()
 {
-    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snap == INVALID_HANDLE_VALUE)
-        throw std::runtime_error("Cannot enumerate processes");
-    PROCESSENTRY32W e{};
-    e.dwSize = sizeof(e);
-    std::vector<Process> out;
-    if (Process32FirstW(snap, &e))
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE)
+        throw std::runtime_error("Cannot list running processes.");
+
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    std::vector<Process> result;
+    if (Process32FirstW(snapshot, &entry))
         do
         {
-            if (e.th32ProcessID)
-                out.push_back({e.th32ProcessID, e.szExeFile});
-        } while (Process32NextW(snap, &e));
+            // Skip the System Idle Process.
+            if (entry.th32ProcessID)
+                result.push_back({entry.th32ProcessID, entry.szExeFile});
+        } while (Process32NextW(snapshot, &entry));
     DWORD error = GetLastError();
-    CloseHandle(snap);
+    CloseHandle(snapshot);
     if (error != ERROR_NO_MORE_FILES)
-        throw std::runtime_error("Process enumeration failed");
-    std::sort(out.begin(), out.end(), [](const Process &a, const Process &b) {
-        return _wcsicmp(a.name.c_str(), b.name.c_str()) < 0;
+        throw std::runtime_error("Cannot list running processes.");
+
+    std::sort(result.begin(), result.end(), [](const Process &a, const Process &b) {
+        int order = _wcsicmp(a.name.c_str(), b.name.c_str());
+        return order ? order < 0 : a.id < b.id;
     });
-    return out;
+    return result;
 }
+
 DWORD findProcess(const std::wstring &name)
 {
-    for (const auto &p : processes())
-        if (!_wcsicmp(p.name.c_str(), name.c_str()))
-            return p.id;
+    for (const auto &process : processes())
+        if (!_wcsicmp(process.name.c_str(), name.c_str()))
+            return process.id;
     return 0;
 }
+
 } // namespace app

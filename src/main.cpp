@@ -1,4 +1,5 @@
 #include "core.h"
+
 #include <cstdio>
 #include <fcntl.h>
 #include <io.h>
@@ -28,6 +29,8 @@ void connectOutput(DWORD kind, FILE *stream)
 }
 } // namespace
 
+// One executable serves both front ends: no arguments opens the desktop interface, any
+// arguments run the command line, attached to the calling terminal.
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show)
 {
     int argc = 0;

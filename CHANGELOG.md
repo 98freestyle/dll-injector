@@ -2,9 +2,13 @@
 
 ## 1.1.0
 
-- Add a 32-bit build, `dll-injector-x86.exe`, for 32-bit (x86) targets such as older games.
-- DLL and target validation now match the injector's own architecture.
-- CI builds, tests and releases both x64 and x86 executables.
+- One executable for 32-bit and 64-bit targets. `dll-injector.exe` now loads 32-bit DLLs into 32-bit processes as well as 64-bit DLLs into 64-bit processes, and explains a mismatch.
+- The process list shows each process ID, so one of several processes with the same name can be picked.
+- Command line: `--pid`, `--no-wait`, `--timeout` and `--delay` options. Invalid arguments exit with code 2.
+- Error messages give the actual cause, and suggest running as administrator when the target is elevated.
+- Sharp text on every monitor (per-monitor DPI) and support for long paths.
+- A damaged profiles file no longer stops the app from opening.
+- Releases ship one `SHA256SUMS.txt` and take their notes from this changelog.
 
 ## 1.0.1
 
